@@ -29,6 +29,8 @@ export interface CompanyConfig {
   category: string;
   githubOrganizations: string[];
   enabledSources: SourceType[];
+  /** Brands compared against this company in visibility audits. */
+  competitors?: string[];
 }
 
 export interface SourceArtifact {

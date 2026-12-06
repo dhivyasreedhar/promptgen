@@ -18,7 +18,7 @@ envVarGroups:
       - key: PROMPTGEN_EMBEDDING_PROVIDER
         value: openai
       - key: PROMPTGEN_TENANT_NAME
-        value: Manicule promptgen demo
+        value: Promptgen
       - key: OPENAI_JUDGE_MODEL
         value: gpt-4.1-mini
       - key: PROMPTGEN_OBJECT_ENCRYPTION_KEY
@@ -26,7 +26,7 @@ envVarGroups:
 
 services:
   - type: web
-    name: manicule-promptgen-demo
+    name: promptgen-demo
     runtime: docker
     plan: starter
     healthCheckPath: /healthz
@@ -44,7 +44,7 @@ services:
         value: false
 
   - type: worker
-    name: manicule-promptgen-worker
+    name: promptgen-worker
     runtime: docker
     plan: starter
     numInstances: 2
@@ -59,7 +59,7 @@ services:
         value: false
 
   - type: cron
-    name: manicule-promptgen-daily-canary
+    name: promptgen-daily-canary
     runtime: docker
     plan: starter
     schedule: "0 10 * * *"

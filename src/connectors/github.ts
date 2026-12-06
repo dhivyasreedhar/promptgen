@@ -24,7 +24,7 @@ export class GitHubConnector implements Connector {
       const response = await fetch(endpoint, {
         signal: AbortSignal.any([signal, AbortSignal.timeout(this.timeoutMs)]),
         headers: {
-          accept: "application/vnd.github+json", "user-agent": "ManiculePromptgen/2.0",
+          accept: "application/vnd.github+json", "user-agent": "Promptgen/0.1",
           ...(this.token ? { authorization: `Bearer ${this.token}` } : {}),
         },
       }).catch(() => undefined);

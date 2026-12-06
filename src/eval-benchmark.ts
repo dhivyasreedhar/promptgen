@@ -11,7 +11,7 @@ import { hash } from "./util.js";
 
 const benchmarkSchema = z.object({
   company: z.object({ id: z.string(), name: z.string(), domain: z.string(), category: z.string(), githubOrganizations: z.array(z.string()), enabledSources: z.array(z.enum(SOURCE_TYPES)) }),
-  artifacts: z.array(z.object({ id: z.string(), source: z.enum(SOURCE_TYPES), visibility: z.enum(["public", "private", "synthetic"]), content: z.string(), metadata: z.record(z.unknown()) })),
+  artifacts: z.array(z.object({ id: z.string(), source: z.enum(SOURCE_TYPES), visibility: z.enum(["public", "private", "synthetic"]), content: z.string(), metadata: z.record(z.string(), z.unknown()) })),
   cases: z.array(z.object({ id: z.string(), query: z.string(), kinds: z.array(z.enum(["capability", "demand", "constraint", "comparison", "language", "change"])),
     expectedArtifactIds: z.array(z.string()), forbiddenArtifactIds: z.array(z.string()), accessScopes: z.array(z.string()) })),
 });

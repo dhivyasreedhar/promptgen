@@ -128,7 +128,7 @@ async function safeFetch(url: string, domain: string, timeoutMs: number, outerSi
   if (!isAllowedHost(current, domain)) throw new Error(`Blocked origin: ${current.origin}`);
   for (let redirects = 0; redirects <= 3; redirects += 1) {
     const signal = AbortSignal.any([outerSignal, AbortSignal.timeout(timeoutMs)]);
-    const response = await fetch(current, { signal, redirect: "manual", headers: { "user-agent": "ManiculePromptgen/2.0" } });
+    const response = await fetch(current, { signal, redirect: "manual", headers: { "user-agent": "Promptgen/0.1" } });
     if (![301, 302, 303, 307, 308].includes(response.status)) return response;
     const location = response.headers.get("location");
     if (!location) throw new Error("Redirect without location");

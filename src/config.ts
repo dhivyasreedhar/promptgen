@@ -10,6 +10,7 @@ const companySchema = z.object({
   category: z.string().min(3),
   githubOrganizations: z.array(z.string()),
   enabledSources: z.array(z.enum(SOURCE_TYPES)),
+  competitors: z.array(z.string().trim().min(2)).optional(),
 });
 
 const envSchema = z.object({
@@ -53,7 +54,7 @@ const envSchema = z.object({
   PGUSER: z.string().optional(),
   PGPASSWORD: z.string().optional(),
   PROMPTGEN_TENANT_ID: z.string().uuid().default("00000000-0000-4000-8000-000000000001"),
-  PROMPTGEN_TENANT_NAME: z.string().min(1).default("Manicule development"),
+  PROMPTGEN_TENANT_NAME: z.string().min(1).default("Local development"),
   PROMPTGEN_OBJECTS_DIR: z.string().default("./data/objects"),
   PROMPTGEN_OBJECT_ENCRYPTION_KEY: z.string().optional(),
 });
@@ -102,7 +103,9 @@ export async function loadConfig(rootDir = process.cwd()): Promise<AppConfig> {
   const parsed = envSchema.parse(process.env);
   const postgresUrl = resolvePostgresUrl(parsed);
   const raw = JSON.parse(await readFile(path.join(rootDir, "config/companies.json"), "utf8")) as unknown;
-  const companies = z.array(companySchema).parse(raw);
+  const companies = z.array(companySchema).parse(raw).map(({ competitors, ...company }): CompanyConfig => ({
+    ...company, ...(competitors ? { competitors } : {}),
+  }));
   return {
     rootDir,
     dbPath: path.resolve(rootDir, parsed.PROMPTGEN_DB_PATH),

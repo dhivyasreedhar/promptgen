@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-import { companyById, loadConfig } from "./config.js";
+import { auditCompany, parseAuditFlags, saveAudit } from "./aeo/audit.js";
+import { resolveCompany } from "./company.js";
+import { loadConfig } from "./config.js";
 import { evaluateRetrieval } from "./eval.js";
 import { evaluateIndependentBenchmark } from "./eval-benchmark.js";
 import { evaluateHumanAnnotations, prepareHumanEvaluation } from "./eval-human.js";
@@ -25,9 +27,18 @@ const config = await loadConfig();
 switch (command) {
   case "run": {
     if (!target || target.startsWith("--")) throw new Error("Usage: promptgen run <company-id|domain> [--fixtures]");
-    const result = await runCompany(config, companyById(config, target), { fixtures });
+    const company = resolveCompany(config, target);
+    const result = await runCompany(config, company, { fixtures: fixtures && config.companies.includes(company) });
     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
     process.exitCode = result.status === "failed" ? 1 : 0;
+    break;
+  }
+  case "audit": {
+    if (!target || target.startsWith("--")) throw new Error("Usage: promptgen audit <company-id|domain> [--engines=openai,anthropic] [--competitors=A,B] [--limit=N]");
+    const report = await auditCompany(config, resolveCompany(config, target), parseAuditFlags(flags));
+    const paths = await saveAudit(config, report);
+    process.stdout.write(`${JSON.stringify({ summary: report.summary, byEngine: report.byEngine, gaps: report.gaps.length, warnings: report.warnings, ...paths }, null, 2)}\n`);
+    process.exitCode = report.summary.answered > 0 ? 0 : 1;
     break;
   }
   case "run-all": {
@@ -145,6 +156,6 @@ switch (command) {
     break;
   }
   default:
-    process.stdout.write(["Manicule Promptgen V2", "", "Commands:", "  run <company> [--fixtures]", "  run-all [--fixtures]", "  scheduler [--fixtures]", "  canary [--fixtures]", "  canary-reassess", "  serve [--fixtures]", "  worker", "  eval (safety regression + human quality report)", "  eval-prepare", "  eval-human", "  eval-gate", "  eval-judge", "  eval-judge-report", "  eval-rerank", "  eval-release-gate", "  postgres-migrate", "  postgres-health", "  postgres-search <company-id> <query>", "  postgres-embed <company-id> [limit]", ""].join("\n"));
+    process.stdout.write(["Promptgen: answer engine optimization (AEO) for companies", "", "Commands:", "  run <company|domain> [--fixtures]", "  audit <company|domain> [--engines=openai,anthropic] [--competitors=A,B] [--limit=N]", "  run-all [--fixtures]", "  scheduler [--fixtures]", "  canary [--fixtures]", "  canary-reassess", "  serve [--fixtures]", "  worker", "  eval (safety regression + human quality report)", "  eval-prepare", "  eval-human", "  eval-gate", "  eval-judge", "  eval-judge-report", "  eval-rerank", "  eval-release-gate", "  postgres-migrate", "  postgres-health", "  postgres-search <company-id> <query>", "  postgres-embed <company-id> [limit]", ""].join("\n"));
     if (command !== "help") process.exitCode = 1;
 }

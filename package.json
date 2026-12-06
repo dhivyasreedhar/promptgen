@@ -1,7 +1,21 @@
 {
-  "name": "manicule-promptgen-v2",
+  "name": "promptgen",
   "version": "0.1.0",
   "private": true,
+  "description": "Open-source answer engine optimization (AEO): find the prompts buyers ask AI and measure whether your company is recommended.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dhivyasreedhar/promptgen.git"
+  },
+  "keywords": [
+    "aeo",
+    "answer-engine-optimization",
+    "ai-visibility",
+    "llm",
+    "rag",
+    "share-of-voice"
+  ],
   "type": "module",
   "engines": {
     "node": ">=24.0.0"
@@ -9,12 +23,13 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --dir tests",
     "dev": "tsx src/cli.ts run-all --fixtures",
     "run": "node dist/src/cli.js",
     "fixtures:generate": "tsx scripts/generate-fixtures.ts",
     "scheduler": "tsx src/cli.ts scheduler",
     "serve": "tsx src/cli.ts serve --fixtures",
+    "audit:visibility": "tsx src/cli.ts audit",
     "eval": "tsx src/cli.ts eval",
     "eval:prepare": "tsx src/cli.ts eval-prepare",
     "eval:human": "tsx src/cli.ts eval-human",
@@ -36,9 +51,9 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.65.0",
     "better-sqlite3": "^12.2.0",
-    "openai": "^5.20.0",
+    "openai": "^7.71.0",
     "pg": "^8.23.0",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.13",
@@ -46,6 +61,6 @@
     "@types/pg": "^8.23.1",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2",
-    "vitest": "^3.2.4"
+    "vitest": "^5.1.2"
   }
 }
